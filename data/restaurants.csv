@@ -1,0 +1,11 @@
+restaurant_id,name,city,cuisine,commission
+1,Pizzeria Napoli,Beograd,Italijanska,0.15
+2,Roštilj kod Žike,Beograd,Srpska,0.12
+3,Sushi Bar Tokyo,Novi Sad,Japanska,0.18
+4,Burger House,Novi Sad,Američka,15
+5,Kineski Zmaj,Niš,Kineska,0.15
+6,Pasta Fresca,Beograd,italijanska,0.14
+7,Gyros Mania,Niš,Grčka,0.1
+8,Taco Loco,Kragujevac,Meksička,0.16
+9,Zdrava Činija,Novi Sad,Zdrava hrana,0.13
+10,Bistro Novi,Kragujevac,Srpska,0.12

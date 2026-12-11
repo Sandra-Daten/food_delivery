@@ -1,0 +1,8 @@
+
+.venv/
+.idea/
+.DS_Store
+__pycache__/
+
+/clean_data_working_file.py
+/copy

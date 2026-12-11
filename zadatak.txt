@@ -1,0 +1,313 @@
+=====================================================================
+  PROJEKAT: Analiza platforme za dostavu hrane "Brza Dostava"
+  Tehnologije: Python + MySQL
+=====================================================================
+
+UVOD
+----
+"Brza Dostava" je aplikacija preko koje kupci poručuju hranu iz
+restorana, a kuriri je dostavljaju. Firma ti je poslala svoje podatke
+u CSV fajlovima i želi da:
+
+  1. podaci budu očišćeni (ima grešaka - namerno!),
+  2. podaci budu ubačeni u MySQL bazu,
+  3. dobije odgovore na pitanja o prodaji, restoranima, kupcima
+     i kuririma.
+
+U Python-u koristiš samo ono što već znaš: liste, rečnike (dict),
+for petlje, if, funkcije i f-string-ove. Za čitanje i čuvanje CSV
+fajlova dobijaš gotove funkcije (helpers.py) - ne moraš da znaš kako
+rade iznutra, samo ih koristiš.
+
+
+PODACI (folder data/)
+---------------------
+
+restaurants.csv - restorani
+    restaurant_id, name, city, cuisine (vrsta kuhinje),
+    commission (procenat koji platforma uzima od restorana,
+    npr. 0.15 = 15%)
+
+menu_items.csv - jela na meniju
+    item_id, restaurant_id, item_name, category, price (u dinarima)
+
+customers.csv - kupci
+    customer_id, first_name, last_name, email, city, registration_date
+
+couriers.csv - kuriri
+    courier_id, first_name, last_name, vehicle (bicikl / skuter /
+    automobil), hire_date (datum zaposlenja)
+
+orders.csv - porudžbine
+    order_id, customer_id, restaurant_id, courier_id, order_date,
+    delivery_fee (cena dostave), delivery_minutes (koliko je trajala
+    dostava), rating (ocena 1-5)
+
+order_items.csv - stavke porudžbine (šta je sve poručeno)
+    order_item_id, order_id, item_id, quantity
+
+VAŽNO: rating može biti prazan. To znači da kupac NIJE ocenio
+porudžbinu - to nije greška! Razmisli šta to znači za čišćenje.
+
+
+GOTOVE FUNKCIJE (helpers.py)
+----------------------------
+
+    from helpers import load_csv, load_clean_csv, save_csv, is_valid_date
+
+    customers = load_csv("customers.csv")
+        -> lista rečnika, jedan rečnik = jedan red:
+           [{"customer_id": "1", "first_name": "Marko", ...}, ...]
+
+    customers[0]["email"]           -> "marko.petrovic@email.com"
+
+    save_csv("customers_clean.csv", customers)
+        -> čuva listu rečnika u folder output/
+
+    orders = load_clean_csv("orders_clean.csv")
+        -> isto kao load_csv, samo čita iz output/
+
+    is_valid_date("2026-01-15")     -> True
+    is_valid_date("nije_datum")     -> False
+
+PAŽNJA: sve vrednosti su TEKST (string), i brojevi! "850" nije isto
+što i 850. Kad hoćeš da računaš ili porediš, pretvori:
+    int(row["quantity"])     float(row["price"])
+
+Primer - ispiši sva jela skuplja od 1000 dinara:
+
+    menu_items = load_csv("menu_items.csv")
+    for item in menu_items:
+        if float(item["price"]) > 1000:
+            print(item["item_name"], item["price"])
+
+
+STRUKTURA PROJEKTA
+------------------
+
+projekat_dostava_hrane/
+├── data/                  (originalni CSV fajlovi - NE MENJAJ IH)
+├── output/                (očišćeni CSV fajlovi koje pravi Python)
+├── sql/
+│   ├── 01_create_database.sql
+│   ├── 02_create_tables.sql
+│   ├── 03_queries.sql
+│   └── 04_updates.sql
+├── helpers.py             (dobijaš gotov)
+├── clean_data.py          (Deo 1)
+├── analysis.py            (Deo 3)
+└── README.md
+
+
+=====================================================================
+  DEO 1 - PYTHON: PROVERA I ČIŠĆENJE PODATAKA  (clean_data.py)
+=====================================================================
+
+1.1  Učitaj svih 6 CSV fajlova sa load_csv() i ispiši koliko redova
+     ima svaka tabela (len).
+
+1.2  Pronađi ove probleme. Za svaki napiši posebnu funkciju koja
+     ISPISUJE loše redove (npr. find_invalid_prices(menu_items)).
+
+       a) prazne vrednosti - gde je neko polje "" (prazan tekst)
+          (osim rating-a, tu je prazno dozvoljeno)
+       b) potpuno isti redovi (duplikati) - kod kurira, jela,
+          porudžbina i stavki
+          Pomoć: napravi praznu listu "seen". Za svaki red proveri da
+          li je već u njoj - ako jeste, to je duplikat; ako nije,
+          dodaj ga.
+       c) kupci sa istim email-om
+       d) test kupci
+       e) gradovi napisani na različite načine (velika/mala slova,
+          razmaci) - ispiši sve različite gradove
+       f) neispravni datumi (kod kupaca i kod porudžbina)
+          - koristi is_valid_date()
+       g) jela sa cenom <= 0
+       h) restoran čija provizija (commission) nema smisla
+       i) vrsta kuhinje (cuisine) napisana na različite načine
+       j) jela koja pripadaju restoranu koji ne postoji
+       k) porudžbine kupaca koji ne postoje
+       l) porudžbine kurira koji ne postoje
+       m) stavke sa jelom koje ne postoji
+          Pomoć za j, k, l, m: napravi listu svih postojećih ID-jeva,
+          npr. sve customer_id iz customers, pa proveri da li je
+          customer_id iz porudžbine u toj listi (operator "in").
+       n) negativno vreme dostave
+       o) ocena koja nije između 1 i 5 (pazi na prazne!)
+       p) stavke sa quantity <= 0
+       q) IZAZOV: stavka u kojoj je poručeno jelo iz DRUGOG restorana,
+          a ne iz restorana iz kog je porudžbina.
+          Pomoć: napravi rečnik item_id -> restaurant_id iz menu_items
+          i rečnik order_id -> restaurant_id iz orders. Onda za svaku
+          stavku uporedi ta dva restorana.
+
+1.3  Za svaki problem u komentaru napiši šta ćeš uraditi i ZAŠTO
+     (obrisati ili popraviti). Nije sve potrebno brisati - neke stvari
+     možeš da popraviš (npr. grad " Niš " -> "Niš"). Ti odlučuješ, samo
+     objasni odluku.
+     Pomoć za tekst: " beograd ".strip().title()  ->  "Beograd"
+
+1.4  Čišćenje: napravi NOVE liste u koje ubacuješ samo dobre (ili
+     popravljene) redove. Originalne liste ne diraj.
+
+1.5  Kad obrišeš nešto, misli na povezane tabele! Ako obrišeš
+     porudžbinu, šta se dešava sa njenim stavkama? Ako obrišeš jelo?
+     (Redosled je bitan: prvo očisti kupce, restorane i kurire, pa
+     jela, pa porudžbine, pa tek onda stavke.)
+
+1.6  Na kraju ispiši koliko redova je imala svaka tabela PRE i POSLE
+     čišćenja, i sačuvaj svih 6 tabela sa save_csv():
+       restaurants_clean.csv, menu_items_clean.csv, customers_clean.csv,
+       couriers_clean.csv, orders_clean.csv, order_items_clean.csv
+
+
+=====================================================================
+  DEO 2 - MySQL: BAZA I UPITI  (folder sql/)
+=====================================================================
+
+2.1  01_create_database.sql
+     Napravi bazu food_delivery (CHARSET utf8mb4 - imamo č, ć, š...).
+
+2.2  02_create_tables.sql
+     Napravi 6 tabela. Zahtevi:
+       - svaka tabela ima PRIMARY KEY
+       - FOREIGN KEY za sve veze:
+           menu_items  -> restaurants
+           orders      -> customers, restaurants, couriers
+           order_items -> orders, menu_items
+       - NOT NULL gde vrednost mora da postoji
+       - UNIQUE za email kupca
+       - rating mora da dozvoli NULL (neocenjene porudžbine)
+       - CHECK da rating bude između 1 i 5
+       - CHECK da quantity bude veće od 0
+     Na vrh SVAKOG sql fajla stavi USE food_delivery;
+
+2.3  Ubacivanje podataka
+     Ubaci OČIŠĆENE fajlove iz output/ u tabele. U DataGrip-u:
+       desni klik na tabelu -> Import Data from File... ->
+       izaberi CSV -> uključi "First row is header" -> proveri da se
+       kolone poklapaju -> OK.
+     Redosled je bitan (zbog foreign key-eva):
+       restaurants -> customers -> couriers -> menu_items -> orders
+       -> order_items
+     Posle importa proveri da je prazan rating postao NULL, a ne 0
+     ili prazan tekst (SELECT * FROM orders WHERE rating IS NULL;).
+     Ako import javi grešku - pročitaj je! Često znači da je nešto
+     ostalo neočišćeno u Delu 1. Vrati se, popravi i ponovo sačuvaj.
+
+2.4  03_queries.sql - napiši upite. Iznad svakog stavi komentar sa
+     brojem i pitanjem.
+
+      1. Sva jela sa imenom restorana kom pripadaju.
+      2. Broj jela po restoranu. Moraju se videti i restorani koji
+         nemaju nijedno jelo (broj 0).
+      3. Sve porudžbine koje NISU ocenjene.
+      4. Kupci registrovani posle 2025-06-01, sortirani od najstarijeg
+         ka najnovijem.
+      5. Sva jela čije ime počinje sa "Pizza" ili sadrži reč "salata".
+      6. Za svaku kategoriju jela: najmanja, najveća i prosečna cena.
+      7. Kuriri koji su imali više od 8 dostava (ime, prezime, broj).
+      8. Jela koja su skuplja od prosečne cene svih jela.
+      9. Kupci koji NIKADA nisu ništa poručili.
+     10. Ukupna vrednost hrane za svaku porudžbinu
+         (SUM od price * quantity), sortirano od najveće.
+     11. Prosečna ocena po restoranu, od najbolje ka najgoroj.
+         (Pitanje za razmišljanje: šta AVG radi sa NULL vrednostima?
+         Napiši odgovor u komentaru.)
+     12. Prosečno vreme dostave po tipu vozila (bicikl/skuter/automobil).
+     13. Koliko porudžbina je stiglo iz svakog grada kupaca.
+     14. Top 5 najprodavanijih jela po ukupnoj količini (LIMIT 5).
+     15. Restorani čija je prosečna ocena manja od 3.5 (HAVING).
+     16. Ukupna vrednost hrane po restoranu, od najveće.
+     17. Top 10 kupaca po potrošnji (ime, prezime, broj porudžbina,
+         ukupno potrošeno na hranu).
+     18. Ukupna zarada od dostave (SUM delivery_fee).
+
+2.5  04_updates.sql - za svaku izmenu PRVO napiši SELECT koji pokazuje
+     šta će se promeniti, pa tek onda UPDATE / DELETE / ALTER.
+
+     19. "Pizzeria Napoli" poskupljuje sva jela za 10%.
+     20. Obriši jela koja nikada nisu poručena.
+     21. Dodaj kolonu phone (VARCHAR) u tabelu customers.
+     22. Kuriru sa id 8 promeni vozilo u "skuter".
+     23. Na kraju ispiši SELECT * iz tabela koje si menjala da se vidi
+         rezultat.
+
+     PAŽNJA: 04 pokreni tek kad završiš Deo 3, jer menja cene!
+
+
+=====================================================================
+  DEO 3 - PYTHON: MALA ANALIZA  (analysis.py)
+=====================================================================
+
+Učitaj OČIŠĆENE fajlove sa load_clean_csv(). Cilj je da neke
+rezultate izračunaš u Python-u i proveriš da li se slažu sa SQL-om.
+Ako se ne slažu - negde je greška, nađi je!
+
+3.1  Ispiši:
+       - broj porudžbina
+       - broj stavki
+       - ukupnu zaradu od dostave (saberi delivery_fee iz orders)
+         -> mora da bude isto kao SQL upit 18
+
+3.2  Ukupna vrednost hrane (price * quantity za svaku stavku).
+     Pomoć: napravi rečnik item_id -> price, pa prođi kroz stavke.
+     -> uporedi sa zbirom iz SQL upita 10
+
+3.3  Broj dostava po kuriru - rečnik courier_id -> broj.
+     Pomoć:
+         counts = {}
+         for order in orders:
+             courier = order["courier_id"]
+             if courier in counts:
+                 counts[courier] += 1
+             else:
+                 counts[courier] = 1
+     Ispiši kurira sa najviše dostava. -> uporedi sa SQL upitom 7
+
+3.4  Vrednost hrane po restoranu - rečnik restaurant_id -> zbir.
+     Ispiši restoran sa najvećim prometom (sa imenom, ne samo ID-jem).
+     -> uporedi sa SQL upitom 16
+
+3.5  Prosečna ocena svih porudžbina. Preskoči neocenjene!
+     Pomoć: saberi samo ocene koje nisu "" i podeli sa brojem
+     ocenjenih, ne sa brojem svih porudžbina.
+
+3.6  Ispis neka bude čitljiv, sa f-string-ovima i 2 decimale
+     (npr. f"Ukupna vrednost hrane: {total:.2f} RSD").
+
+
+=====================================================================
+  DEO 4 - README I GIT
+=====================================================================
+
+4.1  README.md treba da ima:
+       - opis projekta (2-3 rečenice)
+       - strukturu foldera
+       - koje greške su nađene i šta je urađeno sa njima
+       - kojim redom se pokreće sve (Python -> SQL -> Python)
+       - glavne rezultate (iz SQL upita i iz Python-a)
+4.2  .gitignore (.venv/, .idea/, .DS_Store)
+4.3  Commit-uj često, sa jasnim porukama, na primer:
+       "Add data quality checks"
+       "Clean orders and order items"
+       "Add SQL tables"
+
+
+=====================================================================
+  PRAVILA (iz prošlog review-a)
+=====================================================================
+
+  [ ] Jedan jezik u kodu - imena funkcija i promenljivih na engleskom.
+  [ ] Ne ponavljaj isti kod više puta - napravi pomoćnu funkciju.
+  [ ] Čisti po pravilu, ne po imenu (npr. test kupca nađi po email-u
+      ili ID-u, ne po tome da li ime sadrži "test").
+  [ ] Za tekst: .strip().title() da središ razmake i velika slova.
+  [ ] SQL: VELIKA slova za SQL reči, komentari sa "--", alias ispred
+      kolone kad imaš JOIN (m.first_name).
+  [ ] Pre svakog UPDATE / DELETE - prvo SELECT.
+
+
+
+
+Srećno! :)

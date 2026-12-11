@@ -1,0 +1,37 @@
+item_id,restaurant_id,item_name,category,price
+301,1,Pizza Margarita,Glavno jelo,850
+302,1,Pizza Capricciosa,Glavno jelo,990
+303,1,Bruskete,Predjelo,450
+304,1,Tiramisu,Desert,420
+305,2,Ćevapi 10 kom,Glavno jelo,790
+306,2,Pljeskavica,Glavno jelo,690
+307,2,Šopska salata,Salata,380
+308,2,Baklava,Desert,290
+309,3,California Roll,Glavno jelo,1150
+310,3,Salmon Nigiri,Glavno jelo,1350
+311,3,Miso supa,Predjelo,390
+312,3,Mochi,Desert,450
+313,4,Classic Burger,Glavno jelo,820
+314,4,Cheese Burger,Glavno jelo,890
+315,4,Pomfrit,Prilog,290
+316,4,Coca-Cola,Piće,220
+317,5,Piletina sa povrćem,Glavno jelo,780
+318,5,Prolećne rolnice,Predjelo,420
+319,5,Pirinač sa jajima,Prilog,350
+320,5,Ledeni čaj,Piće,200
+321,6,Pasta Carbonara,Glavno jelo,920
+322,6,Pasta Bolognese,Glavno jelo,880
+323,6,Cezar salata,Salata,650
+324,6,Panna cotta,Desert,390
+325,7,Gyros pita,Glavno jelo,520
+326,7,Gyros tanjir,Glavno jelo,890
+327,7,Grčka salata,Salata,480
+328,7,Tzatziki,Prilog,250
+329,8,Tacos sa piletinom,Glavno jelo,690
+330,8,Burrito,Glavno jelo,780
+331,8,Nachos,Predjelo,550
+332,8,Limunada,Piće,250
+333,9,Poke činija,Glavno jelo,950
+334,9,Kinoa salata,Salata,720
+335,9,Smoothie,Piće,380
+336,9,Čia puding,Desert,420

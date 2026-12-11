@@ -1,0 +1,23 @@
+customer_id,first_name,last_name,email,city,registration_date
+1,Marko,Petrović,marko.petrovic@email.com,Beograd,2025-01-21
+2,Ana,Jovanović,ana.jovanovic@email.com,Beograd,2025-02-04
+3,Nikola,Nikolić,nikola.nikolic@email.com,Beograd,2025-03-01
+4,Jelena,Marković,jelena.markovic@email.com,Novi Sad,2025-04-24
+5,Stefan,Đorđević,stefan.dordevic@email.com,Novi Sad,2025-05-09
+6,Milica,Ilić,milica.ilic@email.com,Niš,2025-06-08
+7,Lazar,Stojanović,lazar.stojanovic@email.com,Niš,2025-07-08
+8,Jovana,Pavlović,jovana.pavlovic@email.com,Kragujevac,2025-08-05
+9,Aleksandar,Milošević,aleksandar.milosevic@email.com,Beograd,2025-09-24
+10,Tamara,Stanić,tamara.stanic@email.com,Novi Sad,2025-10-04
+11,Dušan,Kovačević,dusan.kovacevic@email.com,Beograd,2025-11-22
+12,Maja,Todorović,maja.todorovic@email.com,Beograd,
+13,Petar,Lazarević,petar.lazarevic@email.com,Beograd,2025-01-18
+14,Ivana,Ristić,ivana.ristic@email.com,Novi Sad,2025-02-03
+15,Filip,Obradović,filip.obradovic@email.com,Novi Sad,2026-03-19
+16,Sara,Simić,sara.simic@email.com,Niš,2026-04-14
+17,Luka,Kostić,luka.kostic@email.com,Niš,2026-05-02
+18,Teodora,Lazić,teodora.lazic@email.com,Kragujevac,2026-06-01
+19,Nemanja,Vasić,nemanja.vasic@email.com,Beograd,2026-07-03
+20,Katarina,Radović,katarina.radovic@email.com,Novi Sad,2026-08-07
+21,Vuk,Mitić,vuk.mitic@email.com,Beograd,2026-09-08
+22,Mina,Savić,mina.savic@email.com,Beograd,2026-10-17
