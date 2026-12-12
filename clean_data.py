@@ -69,17 +69,16 @@ def test_customers(table_name, rows):
             print(f"Test customers in '{table_name}': {row}")
 
 
-def unique_cities(table_name, rows):
+def print_unique_values(table_name, rows, column_name):
     seen = []
 
     for row in rows:
+        value = row[column_name]
 
-        city = row["city"]
+        if value not in seen:
+            seen.append(value)
 
-        if city not in seen:
-            seen.append(city)
-
-    print(f"Cities in '{table_name}': {seen}")
+    print(f"Unique values in '{table_name}.{column_name}': {seen}")
 
 
 def invalid_dates(table_name, rows, date_column):
@@ -110,19 +109,6 @@ def invalid_commission(table_name, rows):
 
         if commission < 0 or commission > 1:
             print(f"Invalid commission rate in '{table_name}': {row}")
-
-
-def all_cuisine(table_name, rows):
-    seen = []
-
-    for row in rows:
-
-        cuisine = row["cuisine"]
-
-        if cuisine not in seen:
-            seen.append(cuisine)
-
-    print(f"Cuisine values in '{table_name}': {seen}")
 
 
 def no_existing_restaurants(table_name, restaurants, menu_items):
@@ -329,7 +315,6 @@ def main():
     # 1.2.a. Find empty values in all tables
     # ----------------------------------------------------------------------------------------------------------------------
 
-
     find_empty_values("restaurants", restaurants)
     find_empty_values("menu_items", menu_items)
     find_empty_values("orders", orders)
@@ -340,7 +325,6 @@ def main():
     # 1.2.b. Find duplicate values in tables - couriers, menu_items, orders, order_items
     # ----------------------------------------------------------------------------------------------------------------------
     print()
-
 
     duplicated_data("couriers", couriers)
     duplicated_data("menu_items", menu_items)
@@ -353,13 +337,11 @@ def main():
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
-
     same_email("customers", customers)
 
     # 1.2.d. Find 'test' customers
     # ----------------------------------------------------------------------------------------------------------------------
     print()
-
 
     test_customers("customers", customers)
 
@@ -367,9 +349,8 @@ def main():
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
-
-    unique_cities("customers", customers)
-    unique_cities("restaurants", restaurants)
+    print_unique_values("customers", customers, "city")
+    print_unique_values("restaurants", restaurants, "city")
 
     # 1.2.f. Print invalid dates in "customers" and "orders"
     # ----------------------------------------------------------------------------------------------------------------------
@@ -398,8 +379,7 @@ def main():
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
-
-    all_cuisine("restaurants", restaurants)
+    print_unique_values("restaurants", restaurants, "cuisine")
 
     # 1.2.j. jela koja pripadaju restoranu koji ne postoji
     # ----------------------------------------------------------------------------------------------------------------------
