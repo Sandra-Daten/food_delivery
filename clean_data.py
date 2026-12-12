@@ -91,14 +91,12 @@ def invalid_dates(table_name, rows, date_column):
             print(f"A row with an invalid date in '{table_name}': {row}")
 
 
-def find_invalid_prices(table_name, rows):
-
+def print_invalid_values(table_name, rows, column_name, allow_zero):
     for row in rows:
+        value = int(row[column_name])
 
-        price = int(row['price'])
-
-        if price <= 0:
-            print(f"Invalid price in '{table_name}': {row}")
+        if value < 0 or (value == 0 and not allow_zero):
+            print(f"Invalid value in '{table_name}.{column_name}': {row}")
 
 
 def invalid_commission(table_name, rows):
@@ -163,15 +161,6 @@ def no_existing_items(table_name, menu_items, order_items):
             print(f"Order item references item_id '{item_id}', which does not exist in 'menu_items': {row}")
 
 
-def negative_delivery_time(table_name, rows):
-
-    for row in rows:
-        delivery_minutes = int(row["delivery_minutes"])
-
-        if delivery_minutes < 0:
-            print(f"The table '{table_name}' contains negative delivery time: {delivery_minutes} -> {row}")
-
-
 def invalid_rating(table_name, rows):
 
     for row in rows:
@@ -185,16 +174,6 @@ def invalid_rating(table_name, rows):
 
         if rating < 1 or rating > 5:
             print(f"Invalid rating '{rating}' in '{table_name}': {row}")
-
-
-def invalid_quantity(table_name, rows):
-
-    for row in rows:
-
-        quantity = int(row["quantity"])
-
-        if quantity <= 0:
-            print(f"Invalid quantity in '{table_name}': {row}")
 
 
 def invalid_restaurant(orders, menu_items, order_items):
@@ -360,13 +339,11 @@ def main():
     invalid_dates("customers", customers, "registration_date")
     invalid_dates("orders", orders, "order_date")
 
-    # 1.2.g. Print dishes with a price <= 0
+    # 1.2.g. Find menu items with a price less than or equal to zero.
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
-
-    find_invalid_prices("menu_items", menu_items)
-
+    print_invalid_values("menu_items", menu_items, "price", allow_zero=False)
 
     # 1.2.h. Print restaurants with an invalid commission rate
     # ----------------------------------------------------------------------------------------------------------------------
@@ -412,12 +389,11 @@ def main():
 
     no_existing_items("order_items", menu_items, order_items)
 
-    # 1.2.n. negativno vreme dostave
+    # 1.2.n. Find orders with a negative delivery time.
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
-
-    negative_delivery_time("orders", orders)
+    print_invalid_values("orders", orders, "delivery_minutes", allow_zero=True)
 
     # 1.2.o. ocena koja nije između 1 i 5 (pazi na prazne!)
     # ----------------------------------------------------------------------------------------------------------------------
@@ -426,19 +402,19 @@ def main():
 
     invalid_rating("orders", orders)
 
-    # 1.2.p. stavke sa quantity <= 0
+    # 1.2.p. Find order items with a quantity less than or equal to zero.
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
+    print_invalid_values("order_items", order_items, "quantity", allow_zero=False)
 
-    invalid_quantity("order_items", order_items)
 
     # 1.2.q. stavka u kojoj je poručeno jelo iz DRUGOG restorana,a ne iz restorana iz kog je porudžbina
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
-
     invalid_restaurant(orders, menu_items, order_items)
+
 
     # 1.3. Cleaning plan
     # ----------------------------------------------------------------------------------------------------------------------
