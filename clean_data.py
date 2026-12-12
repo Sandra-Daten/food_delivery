@@ -109,56 +109,22 @@ def invalid_commission(table_name, rows):
             print(f"Invalid commission rate in '{table_name}': {row}")
 
 
-def no_existing_restaurants(table_name, restaurants, menu_items):
-    restaurant_ids = []
+def print_missing_references(
+    examined_table_name, examined_rows, lookup_table_name, lookup_rows, column_id):
 
-    for row in restaurants:
-        restaurant_ids.append(row["restaurant_id"])
+    existing_ids = []
 
-    for row in menu_items:
-        restaurant_id = row["restaurant_id"]
+    for row in lookup_rows:
+        existing_ids.append(row[column_id])
 
-        if restaurant_id not in restaurant_ids:
-            print(f"Menu item references restaurant_id '{restaurant_id}', which does not exist in 'restaurants': {row}")
+    for row in examined_rows:
+        id_to_check = row[column_id]
 
-
-def no_existing_customers(table_name, customers, orders):
-    customer_ids = []
-
-    for row in customers:
-        customer_ids.append(row["customer_id"])
-
-    for row in orders:
-        customer_id = row["customer_id"]
-
-        if customer_id not in customer_ids:
-            print(f"Order references customer_id '{customer_id}', which does not exist in 'customers': {row}")
-
-
-def no_existing_couriers(table_name, couriers, orders):
-    courier_ids = []
-
-    for row in couriers:
-        courier_ids.append(row["courier_id"])
-
-    for row in orders:
-        courier_id = row["courier_id"]
-
-        if courier_id not in courier_ids:
-            print(f"Order references courier_id '{courier_id}', which does not exist in 'couriers': {row}")
-
-
-def no_existing_items(table_name, menu_items, order_items):
-    item_ids = []
-
-    for row in menu_items:
-        item_ids.append(row["item_id"])
-
-    for row in order_items:
-        item_id = row["item_id"]
-
-        if item_id not in item_ids:
-            print(f"Order item references item_id '{item_id}', which does not exist in 'menu_items': {row}")
+        if id_to_check not in existing_ids:
+            print(
+                f"Row in '{examined_table_name}' references {column_id} '{id_to_check}', "
+                f"which does not exist in '{lookup_table_name}': {row}"
+            )
 
 
 def invalid_rating(table_name, rows):
@@ -358,36 +324,29 @@ def main():
 
     print_unique_values("restaurants", restaurants, "cuisine")
 
-    # 1.2.j. jela koja pripadaju restoranu koji ne postoji
+    # 1.2.j. Menu items with a missing restaurant
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
+    print_missing_references("menu_items", menu_items, "restaurants", restaurants, "restaurant_id")
 
-    no_existing_restaurants("menu_items", restaurants, menu_items)
-
-
-    # 1.2.k. porudžbine kupaca koji ne postoje
+    # 1.2.k. Orders with a missing customer
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
+    print_missing_references("orders", orders, "customers", customers, "customer_id")
 
-    no_existing_customers("orders", customers, orders)
-
-
-    # 1.2.l. porudžbine kurira koji ne postoje
+    # 1.2.l. Orders with a missing courier
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
+    print_missing_references("orders", orders, "couriers", couriers, "courier_id")
 
-    no_existing_couriers("orders", couriers, orders)
-
-
-    # 1.2.m. stavke sa jelom koje ne postoji
+    # 1.2.m. Order items with a missing menu item
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
-
-    no_existing_items("order_items", menu_items, order_items)
+    print_missing_references("order_items", order_items, "menu_items", menu_items, "item_id")
 
     # 1.2.n. Find orders with a negative delivery time.
     # ----------------------------------------------------------------------------------------------------------------------
