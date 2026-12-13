@@ -31,7 +31,9 @@ print()
 
 # d.
 # Remove test customer records because they are not real customers.
-# The test record (customer_id = 24) is already removed in step (a) because its city field is empty.
+# The test record (customer_id = 24) will be removed in step (a) because its city field is empty.
+# If this record passed the empty-field check, I would exclude it by its
+# known test email address (test@test.com).
 
 # e.
 # Standardize city names in the 'customers' table.
