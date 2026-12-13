@@ -5,12 +5,12 @@ USE food_delivery;
 -- 1. Show each menu item along with the name of the restaurant it belongs to.
 #=============================================================================================================
 
- SELECT
+SELECT
      mi.item_id,
-     mi.item_name as menu_name,
+     mi.item_name AS menu_name,
      r.name restaurant_name
- FROM menu_items as mi
- LEFT JOIN restaurants as r
+ FROM menu_items AS mi
+ LEFT JOIN restaurants AS r
  ON mi.restaurant_id = r.restaurant_id;
 
 #=============================================================================================================
@@ -19,10 +19,10 @@ USE food_delivery;
 #=============================================================================================================
 
 SELECT
-    r.name as restaurant_name,
-    COUNT(mi.item_id) as menu_item_count
- FROM restaurants as r
- LEFT JOIN menu_items as mi
+    r.name AS restaurant_name,
+    COUNT(mi.item_id) AS menu_item_count
+ FROM restaurants AS r
+ LEFT JOIN menu_items AS mi
  ON r.restaurant_id = mi.restaurant_id
 GROUP BY r.restaurant_id, restaurant_name;
 
@@ -33,7 +33,7 @@ GROUP BY r.restaurant_id, restaurant_name;
 SELECT
     o.order_id,
     o.rating
-FROM orders as o
+FROM orders AS o
 WHERE o.rating IS NULL;
 
 #=============================================================================================================
@@ -46,7 +46,7 @@ SELECT
     c.first_name,
     c.last_name,
     c.registration_date
-FROM customers as c
+FROM customers AS c
 WHERE c.registration_date > '2025-06-01'
 ORDER BY c.registration_date ASC;
 
@@ -57,7 +57,7 @@ ORDER BY c.registration_date ASC;
 SELECT
     mi.item_id,
     mi.item_name
-FROM menu_items as mi
+FROM menu_items AS mi
 WHERE mi.item_name LIKE 'Pizza%' or mi.item_name LIKE '%salata%';
 
 #=============================================================================================================
@@ -66,10 +66,10 @@ WHERE mi.item_name LIKE 'Pizza%' or mi.item_name LIKE '%salata%';
 
 SELECT
     mi.category,
-    MIN(mi.price) as min_price,
-    MAX(mi.price) as max_price,
-    ROUND(AVG(mi.price),2) as avg_price
-FROM menu_items as mi
+    MIN(mi.price) AS min_price,
+    MAX(mi.price) AS max_price,
+    ROUND(AVG(mi.price),2) AS avg_price
+FROM menu_items AS mi
 GROUP BY mi.category;
 
 #=============================================================================================================
@@ -81,9 +81,9 @@ SELECT
     cr.courier_id,
     cr.first_name,
     cr.last_name,
-    COUNT(o.order_id) as num_of_deliveries
-FROM couriers as cr
-INNER JOIN orders as o
+    COUNT(o.order_id) AS num_of_deliveries
+FROM couriers AS cr
+INNER JOIN orders AS o
 ON cr.courier_id = o.courier_id
 GROUP BY o.courier_id
 HAVING num_of_deliveries > 8
@@ -96,11 +96,11 @@ ORDER BY num_of_deliveries DESC;
 SELECT
     mi.item_name,
     mi.price
-FROM menu_items as mi
+FROM menu_items AS mi
 WHERE mi.price > (
     SELECT
         AVG(m.price)
-    FROM menu_items as m
+    FROM menu_items AS m
 );
 
 #=============================================================================================================
@@ -111,8 +111,8 @@ SELECT
     c.first_name,
     c.last_name,
     o.order_date
-FROM customers as c
-LEFT JOIN orders as o
+FROM customers AS c
+LEFT JOIN orders AS o
 ON c.customer_id = o.customer_id
 WHERE o.order_date IS NULL;
 
@@ -123,28 +123,28 @@ WHERE o.order_date IS NULL;
 
 SELECT
     o.order_id,
-    SUM(mi.price * oi.quantity) as total_value
-FROM orders as o
-LEFT JOIN order_items as oi
+    SUM(mi.price * oi.quantity) AS total_value
+FROM orders AS o
+LEFT JOIN order_items AS oi
 ON o.order_id = oi.order_id
-LEFT JOIN menu_items as mi
+LEFT JOIN menu_items AS mi
 ON oi.item_id = mi.item_id
 GROUP BY o.order_id
 ORDER BY total_value DESC;
 
 -- Comparing sql results with the task 3.2. from the 'analysis.py' file
-SELECT SUM(order_totals.total_value) as total_food_value
+SELECT SUM(order_totals.total_value) AS total_food_value
 FROM (
     SELECT
     o.order_id,
-    SUM(mi.price * oi.quantity) as total_value
-FROM orders as o
-LEFT JOIN order_items as oi
+    SUM(mi.price * oi.quantity) AS total_value
+FROM orders AS o
+LEFT JOIN order_items AS oi
 ON o.order_id = oi.order_id
-LEFT JOIN menu_items as mi
+LEFT JOIN menu_items AS mi
 ON oi.item_id = mi.item_id
 GROUP BY o.order_id
-) as order_totals;
+) AS order_totals;
 
 #=============================================================================================================
 -- 11. Show the average rating for each restaurant, from highest to lowest.
@@ -153,9 +153,9 @@ GROUP BY o.order_id
 
 SELECT
     r.name,
-    ROUND(AVG(o.rating),1) as avg_rating
-FROM restaurants as r
-LEFT JOIN orders as o
+    ROUND(AVG(o.rating),1) AS avg_rating
+FROM restaurants AS r
+LEFT JOIN orders AS o
 ON r.restaurant_id = o.restaurant_id
 GROUP BY r.name
 ORDER BY avg_rating DESC;
@@ -168,9 +168,9 @@ ORDER BY avg_rating DESC;
 
 SELECT
     cr.vehicle,
-    ROUND(AVG(o.delivery_minutes), 2) as avg_delivery_minutes
-FROM couriers as cr
-LEFT JOIN orders as o
+    ROUND(AVG(o.delivery_minutes), 2) AS avg_delivery_minutes
+FROM couriers AS cr
+LEFT JOIN orders AS o
     ON cr.courier_id = o.courier_id
 GROUP BY cr.vehicle;
 
@@ -180,9 +180,9 @@ GROUP BY cr.vehicle;
 
 SELECT
     c.city,
-    COUNT(o.order_id) as num_of_orders
-FROM customers as c
-LEFT JOIN orders as o
+    COUNT(o.order_id) AS num_of_orders
+FROM customers AS c
+LEFT JOIN orders AS o
 ON c.customer_id = o.customer_id
 GROUP BY c.city;
 
@@ -193,9 +193,9 @@ GROUP BY c.city;
 SELECT
     mi.item_id,
     mi.item_name,
-    SUM(oi.quantity) as total_quantity
-FROM menu_items as mi
-INNER JOIN order_items as oi
+    SUM(oi.quantity) AS total_quantity
+FROM menu_items AS mi
+INNER JOIN order_items AS oi
 ON mi.item_id = oi.item_id
 GROUP BY mi.item_id, mi.item_name
 ORDER BY total_quantity DESC
@@ -209,9 +209,9 @@ LIMIT 5;
 SELECT
     r.restaurant_id,
     r.name,
-    ROUND(AVG(o.rating), 2) as avg_rating
-FROM restaurants as r
-INNER JOIN orders as o
+    ROUND(AVG(o.rating), 2) AS avg_rating
+FROM restaurants AS r
+INNER JOIN orders AS o
 ON r.restaurant_id = o.restaurant_id
 GROUP BY r.restaurant_id
 HAVING AVG(o.rating) < 3.5;
@@ -222,17 +222,18 @@ HAVING AVG(o.rating) < 3.5;
 
 SELECT
     r.restaurant_id,
-    r.name as restaurant_name,
-    SUM(mi.price * oi.quantity) as total_food_value
-FROM restaurants as r
-LEFT JOIN orders as o
+    r.name AS restaurant_name,
+    SUM(mi.price * oi.quantity) AS total_food_value
+FROM restaurants AS r
+LEFT JOIN orders AS o
 ON r.restaurant_id = o.restaurant_id
-LEFT JOIN order_items as oi
+LEFT JOIN order_items AS oi
 ON o.order_id = oi.order_id
-LEFT JOIN menu_items as mi
+LEFT JOIN menu_items AS mi
 ON oi.item_id = mi.item_id
 GROUP BY r.restaurant_id, r.name
-ORDER BY total_food_value DESC;
+ORDER BY total_food_value DESC
+LIMIT 1;
 
 #=============================================================================================================
 -- 17. Show the top 10 customers by total spending on food. Include their
@@ -243,13 +244,13 @@ SELECT
     c.first_name,
     c.last_name,
     COUNT(DISTINCT o.order_id) AS num_of_orders,
-    SUM(oi.quantity * mi.price) as total_food_value
-FROM customers as c
-LEFT JOIN orders as o
+    SUM(oi.quantity * mi.price) AS total_food_value
+FROM customers AS c
+LEFT JOIN orders AS o
 ON c.customer_id = o.customer_id
-lEFT JOIN order_items as oi
+lEFT JOIN order_items AS oi
 ON o.order_id = oi.order_id
-LEFT JOIN menu_items as mi
+LEFT JOIN menu_items AS mi
 ON mi.item_id = oi.item_id
 GROUP BY
     c.customer_id,
@@ -263,5 +264,5 @@ LIMIT 10;
 #=============================================================================================================
 
 SELECT
-    SUM(o.delivery_fee) as total_revenue_from_del_fees
-FROM orders as o;
+    SUM(o.delivery_fee) AS total_revenue_from_del_fees
+FROM orders AS o;

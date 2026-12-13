@@ -7,18 +7,20 @@ USE food_delivery;
 
 -- Preview the current and new prices.
 # SELECT
-#     r.name as restaurant_name,
+#     r.name AS restaurant_name,
 #     mi.item_name,
-#     mi.price as current_price,
-#     ROUND(mi.price * 1.10, 2) as new_price_to_be
-# FROM restaurants as r
-# INNER JOIN menu_items as mi
+#     mi.price AS current_price,
+#     ROUND(mi.price * 1.10, 2) AS new_price_to_be
+# FROM restaurants AS r
+# INNER JOIN menu_items AS mi
 #     ON r.restaurant_id = mi.restaurant_id
 # WHERE r.name = 'Pizzeria Napoli';
 
 -- Apply the price increase
-# UPDATE menu_items as mi
-# INNER JOIN restaurants as r
+# UPDATE menu_items AS
+# mi
+# INNER JOIN restaurants AS
+# r
 #     ON r.restaurant_id = mi.restaurant_id
 # SET mi.price = ROUND(mi.price * 1.10, 2)
 # WHERE r.name = 'Pizzeria Napoli';
@@ -26,8 +28,10 @@ USE food_delivery;
 -- Restore the original prices because the price increase was applied
 -- before Part III (Python analysis) was completed.
 ## SELECT mi.item_id, mi.item_name, mi.price
-## FROM menu_items AS mi
-## JOIN restaurants AS r
+## FROM menu_items AS
+# mi
+## JOIN restaurants AS
+# r
 ##     ON r.restaurant_id = mi.restaurant_id
 ## WHERE r.name = 'Pizzeria Napoli';
 
@@ -54,15 +58,15 @@ USE food_delivery;
 # SELECT
 #     mi.item_id,
 #     oi.order_item_id
-# FROM menu_items as mi
-# LEFT JOIN order_items as oi
+# FROM menu_items AS mi
+# LEFT JOIN order_items AS oi
 # ON mi.item_id = oi.item_id
 # WHERE oi.order_item_id IS NULL;
 
 -- Delete the menu items identified by the SELECT above.
 # DELETE mi
-# FROM menu_items as mi
-# LEFT JOIN order_items as oi
+# FROM menu_items AS mi
+# LEFT JOIN order_items AS oi
 # ON mi.item_id = oi.item_id
 # WHERE oi.order_item_id IS NULL;
 
@@ -89,13 +93,13 @@ USE food_delivery;
 # SELECT
 #     cr.courier_id,
 #     cr.first_name,
-#     cr.vehicle as current_vehicle,
-#     'skuter' as new_vehicle
-# FROM couriers as cr
+#     cr.vehicle AS current_vehicle,
+#     'skuter' AS new_vehicle
+# FROM couriers AS cr
 # WHERE cr.courier_id = 8;
 
 -- Apply the vehicle change.
-# UPDATE couriers as cr
+# UPDATE couriers AS cr
 # SET cr.vehicle = 'skuter'
 # WHERE cr.courier_id = 8;
 
