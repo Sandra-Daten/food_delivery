@@ -57,16 +57,11 @@ def same_email(table_name, rows):
         print(f"No duplicate emails in '{table_name}'.")
 
 
-def test_customers(table_name, rows):
-
+def test_customers(table_name, rows, row_id):
     for row in rows:
-
-        first_name = row["first_name"].strip().lower()
-        last_name = row["last_name"].strip().lower()
-
-
-        if first_name == "test" or last_name == "test":
-            print(f"Test customers in '{table_name}': {row}")
+        for column_name, value in row.items():
+            if "test" in value.lower():
+                print(f"Test customer belongs to '{table_name}' ID: {row[row_id]}, {column_name}, {value}")
 
 
 def print_unique_values(table_name, rows, column_name):
@@ -288,7 +283,7 @@ def main():
     # ----------------------------------------------------------------------------------------------------------------------
     print()
 
-    test_customers("customers", customers)
+    test_customers("customers", customers, "customer_id")
 
     # 1.2.e. Print all unique cities
     # ----------------------------------------------------------------------------------------------------------------------
@@ -499,7 +494,7 @@ def main():
 
     show_clean_rows("\n C) Clean customers", customers_clean, customer_columns)
 
-    # d - The test record (customer_id = 24) is already removed in step (a)
+    # d - The test record (customer_id = 24) is already removed in step (a).
 
     # e - Standardize city names in the 'customers' table
 
